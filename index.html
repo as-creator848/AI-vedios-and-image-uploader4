@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Necro Legends | Sovereign of the Underworld</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE DESIGN SYSTEM --- */
+        :root {
+            --bg-void: #05040a;
+            --panel-glass: rgba(14, 11, 22, 0.75);
+            --border-glow: rgba(0, 255, 136, 0.25);
+            --necro-green: #00ff88;
+            --necro-green-glow: #00ff88aa;
+            --soul-purple: #a820ff;
+            --mythic-gold: #ffb700;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --font-heading: 'Cinzel', serif;
+            --font-ui: 'Rajdhani', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            background: radial-gradient(circle at 50% -20%, #1a0933, var(--bg-void) 80%);
+        }
+
+        /* Ambient Canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* --- UI CONTAINER --- */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            margin-top: 1rem;
+            background: var(--panel-glass);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, #fff 30%, var(--necro-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+
+        nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--necro-green);
+            text-shadow: 0 0 10px var(--necro-green-glow);
+        }
+
+        .audio-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glow);
+            color: var(--necro-green);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .audio-toggle:hover {
+            background: var(--necro-green);
+            color: #000;
+            box-shadow: 0 0 15px var(--necro-green);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 6rem 1rem 4rem;
+        }
+
+        .hero h1 {
+            font-family: var(--font-heading);
+            font-size: 4.5rem;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(180deg, #ffffff 0%, #a0a0a0 50%, var(--soul-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(168, 32, 255, 0.3);
+        }
+
+        .hero p {
+            max-width: 700px;
+            margin: 0 auto 2.5rem;
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Universal Glass Card */
+        .glass-card {
+            background: var(--panel-glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--necro-green), transparent);
+            animation: sweep 4s infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        .section-title {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--border-glow), transparent);
+        }
+
+        /* --- STATS COUNTER BAR --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-box {
+            background: rgba(10, 8, 16, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            border-color: var(--necro-green);
+        }
+
+        .stat-val {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--necro-green);
+            font-family: var(--font-heading);
+            text-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        .stat-lbl {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        /* --- INTERACTIVE MODULE 1: ARMY BUILDER --- */
+        .squad-builder {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .squad-builder { grid-template-columns: 1fr; }
+        }
+
+        .unit-pool {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .unit-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .unit-card:hover {
+            border-color: var(--necro-green);
+            background: rgba(0, 255, 136, 0.05);
+            transform: translateY(-3px);
+        }
+
+        .unit-card.selected {
+            border-color: var(--soul-purple);
+            box-shadow: 0 0 15px rgba(168, 32, 255, 0.4);
+            background: rgba(168, 32, 255, 0.1);
+        }
+
+        .unit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .unit-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .unit-power {
+            color: var(--necro-green);
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .squad-summary {
+            background: rgba(5, 4, 10, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .stat-meter {
+            margin-top: 1rem;
+        }
+
+        .meter-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.3rem;
+        }
+
+        .meter-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--soul-purple), var(--necro-green));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* --- INTERACTIVE MODULE 2: SUMMONING ALTAR --- */
+        .altar-container {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .ritual-circle {
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 2rem;
+            border-radius: 50%;
+            border: 2px dashed var(--necro-green);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.15);
+            transition: all 0.5s ease;
+        }
+
+        .ritual-circle.active {
+            animation: spinCircle 3s linear infinite, glowPulse 1s ease-in-out infinite alternate;
+            border-color: var(--soul-purple);
+        }
+
+        @keyframes spinCircle {
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes glowPulse {
+            from { box-shadow: 0 0 20px var(--necro-green); }
+            to { box-shadow: 0 0 50px var(--soul-purple); }
+        }
+
+        .portal-core {
+            font-size: 4rem;
+            filter: drop-shadow(0 0 10px var(--necro-green));
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, var(--necro-green), #00b359);
+            color: #000;
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.8);
+        }
+
+        .summon-log {
+            margin-top: 2rem;
+            min-height: 80px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+        }
+
+        /* --- INTERACTIVE MODULE 3: FORGE SYSTEM --- */
+        .forge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .forge-slot {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .forge-slot:hover {
+            border-color: var(--mythic-gold);
+            background: rgba(255, 183, 0, 0.05);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-void);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--necro-green);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header>
+            <div class="logo">NECRO LEGENDS</div>
+            <nav>
+                <a href="#army">Army Manager</a>
+                <a href="#altar">Summon Altar</a>
+                <a href="#forge">Relic Forge</a>
+            </nav>
+            <button class="audio-toggle" id="audioToggle">🔊 Audio FX: ON</button>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Command The Unliving</h1>
+            <p>Harvest mortal souls, command eldritch legions, and forge your eternal domain in the ultimate dark fantasy strategy experience.</p>
+        </section>
+
+        <!-- Live Dynamic Stats -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-val" id="statSouls">1,240,890</div>
+                <div class="stat-lbl">Souls Harvested</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="statMinions">485,120</div>
+                <div class="stat-lbl">Minions Raised</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val" id="statRelics">89,204</div>
+                <div class="stat-lbl">Mythic Relics Forged</div>
+            </div>
+        </div>
+
+        <!-- Module 1: Squad Builder -->
+        <section class="glass-card" id="army">
+            <h2 class="section-title">Legion Commander</h2>
+            <div class="squad-builder">
+                <div class="unit-pool" id="unitPool">
+                    <!-- Units injected dynamically by JS -->
+                </div>
+                <div class="squad-summary">
+                    <div>
+                        <h3 style="font-family: var(--font-heading); font-size: 1.5rem;">Selected Squad</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Click units to build your army vanguard.</p>
+                        <div id="selectedUnitsList" style="min-height: 120px;">
+                            <p style="color: #666; font-style: italic;">No minions selected.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="stat-meter">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Total Attack Power</span>
+                                <span id="totalPower" style="color: var(--necro-green); font-weight:700;">0</span>
+                            </div>
+                            <div class="meter-bar"><div class="meter-fill" id="powerMeter"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Module 2: Summoning Altar -->
+        <section class="glass-card" id="altar">
+            <h2 class="section-title">Ritual Summoning Altar</h2>
+            <div class="altar-container">
+                <div class="ritual-circle" id="ritualCircle">
+                    <div class="portal-core" id="portalCore">💀</div>
+                </div>
+                <button class="cta-btn" onclick="executeSummon()">Sacrifice Soul & Summon</button>
+                <div class="summon-log" id="summonLog">Offer a soul to invoke an undead champion...</div>
+            </div>
+        </section>
+
+        <!-- Module 3: Relic Forge -->
+        <section class="glass-card" id="forge">
+            <h2 class="section-title">Eldritch Relic Forge</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Combine harvested essences to craft powerful artifacts.</p>
+            <div class="forge-grid" id="forgeGrid">
+                <!-- Forge items generated dynamically -->
+            </div>
+        </section>
+    </div>
+
+    <!-- --- JAVASCRIPT ENGINE --- -->
+    <script>
+        // --- 1. WEB AUDIO SYNTHESIZER ENGINE ---
+        let audioEnabled = true;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+        }
+
+        function playSound(type) {
+            if (!audioEnabled) return;
+            initAudio();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'summon') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.8);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.8);
+                osc.start(now);
+                osc.stop(now + 0.8);
+            } else if (type === 'mythic') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 1.2);
+                gain.gain.setValueAtTime(0.4, now);
+                gain.gain.linearRampToValueAtTime(0.01, now + 1.2);
+                osc.start(now);
+                osc.stop(now + 1.2);
+            }
+        }
+
+        document.getElementById('audioToggle').addEventListener('click', () => {
+            audioEnabled = !audioEnabled;
+            document.getElementById('audioToggle').innerText = audioEnabled ? '🔊 Audio FX: ON' : '🔇 Audio FX: OFF';
+        });
+
+        // --- 2. PARTICLES CANVAS SYSTEM ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + Math.random() * 100;
+                this.size = Math.random() * 3 + 1;
+                this.speedY = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.color = Math.random() > 0.4 ? 'rgba(0, 255, 136, ' : 'rgba(168, 32, 255, ';
+                this.alpha = Math.random() * 0.6 + 0.2;
+            }
+            update() {
+                this.y -= this.speedY;
+                this.x += this.speedX;
+                if (this.y < -10) this.reset();
+            }
+            draw() {
+                ctx.fillStyle = this.color + this.alpha + ')';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 70; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // --- 3. SQUAD BUILDER SYSTEM ---
+        const unitsData = [
+            { id: '1', name: 'Skeletal Legionnaire', power: 450, icon: '💀' },
+            { id: '2', name: 'Phantom Spectre', power: 820, icon: '👻' },
+            { id: '3', name: 'Plague Gargoyle', power: 1250, icon: '🦇' },
+            { id: '4', name: 'Lich Archmage', power: 2400, icon: '🧙‍♂️' },
+            { id: '5', name: 'Dread Dragon', power: 5100, icon: '🐉' },
+            { id: '6', name: 'Abyssal Reaver', power: 3300, icon: '⚔️' }
+        ];
+
+        let activeSquad = [];
+
+        function renderUnits() {
+            const container = document.getElementById('unitPool');
+            container.innerHTML = unitsData.map(unit => `
+                <div class="unit-card ${activeSquad.includes(unit.id) ? 'selected' : ''}" onclick="toggleUnit('${unit.id}')">
+                    <div class="unit-icon">${unit.icon}</div>
+                    <div class="unit-name">${unit.name}</div>
+                    <div class="unit-power">⚔️ ${unit.power.toLocaleString()} DMG</div>
+                </div>
+            `).join('');
+            updateSquadStats();
+        }
+
+        function toggleUnit(id) {
+            playSound('click');
+            if (activeSquad.includes(id)) {
+                activeSquad = activeSquad.filter(uId => uId !== id);
+            } else {
+                if (activeSquad.length < 4) activeSquad.push(id);
+            }
+            renderUnits();
+        }
+
+        function updateSquadStats() {
+            const selectedContainer = document.getElementById('selectedUnitsList');
+            const totalPowerEl = document.getElementById('totalPower');
+            const powerMeterEl = document.getElementById('powerMeter');
+
+            if (activeSquad.length === 0) {
+                selectedContainer.innerHTML = `<p style="color: #666; font-style: italic;">No minions selected.</p>`;
+                totalPowerEl.innerText = '0';
+                powerMeterEl.style.width = '0%';
+                return;
+            }
+
+            const squadUnits = unitsData.filter(u => activeSquad.includes(u.id));
+            const totalPower = squadUnits.reduce((acc, u) => acc + u.power, 0);
+
+            selectedContainer.innerHTML = squadUnits.map(u => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; border-bottom:1px solid rgba(255,255,255,0.05); padding-bottom:0.3rem;">
+                    <span>${u.icon} ${u.name}</span>
+                    <span style="color:var(--necro-green)">+${u.power}</span>
+                </div>
+            `).join('');
+
+            totalPowerEl.innerText = totalPower.toLocaleString();
+            const maxPower = 15000;
+            powerMeterEl.style.width = Math.min((totalPower / maxPower) * 100, 100) + '%';
+        }
+
+        renderUnits();
+
+        // --- 4. RITUAL SUMMONING ALTAR SYSTEM ---
+        const gachaPool = [
+            { name: 'Risen Zombie', tier: 'Common', color: '#a0a0a0', icon: '🧟' },
+            { name: 'Vampire Lord', tier: 'Epic', color: '#a820ff', icon: '🧛' },
+            { name: 'Soul-Eater Wraith', tier: 'Rare', color: '#00ff88', icon: '🔮' },
+            { name: 'Sovereign Bone Sovereign', tier: 'MYTHIC', color: '#ffb700', icon: '👑' }
+        ];
+
+        let isSummoning = false;
+
+        function executeSummon() {
+            if (isSummoning) return;
+            isSummoning = true;
+            playSound('summon');
+
+            const circle = document.getElementById('ritualCircle');
+            const portal = document.getElementById('portalCore');
+            const log = document.getElementById('summonLog');
+
+            circle.classList.add('active');
+            portal.innerText = '🌀';
+            log.innerText = 'Tearing open the Veil of Souls...';
+            log.style.color = '#fff';
+
+            setTimeout(() => {
+                const rand = Math.random();
+                let result;
+
+                if (rand < 0.45) result = gachaPool[0];
+                else if (rand < 0.75) result = gachaPool[2];
+                else if (rand < 0.93) result = gachaPool[1];
+                else result = gachaPool[3];
+
+                circle.classList.remove('active');
+                portal.innerText = result.icon;
+                log.innerText = `SUMMONED: [${result.tier}] ${result.name}!`;
+                log.style.color = result.color;
+
+                if (result.tier === 'MYTHIC') playSound('mythic');
+
+                isSummoning = false;
+            }, 1200);
+        }
+
+        // --- 5. RELIC FORGE SYSTEM ---
+        const forgeItems = [
+            { name: 'Staff of Necrosis', chance: '85%', cost: '10,000 Souls', icon: '🪄' },
+            { name: 'Amulet of Undying', chance: '50%', cost: '25,000 Souls', icon: '📿' },
+            { name: 'Crown of the Lich King', chance: '15%', cost: '100,000 Souls', icon: '👑' }
+        ];
+
+        function renderForge() {
+            const grid = document.getElementById('forgeGrid');
+            grid.innerHTML = forgeItems.map(item => `
+                <div class="forge-slot" onclick="attemptCraft('${item.name}')">
+                    <div style="font-size:3rem; margin-bottom:0.5rem;">${item.icon}</div>
+                    <div style="font-weight:700; font-size:1.2rem;">${item.name}</div>
+                    <div style="color:var(--text-muted); font-size:0.9rem; margin:0.5rem 0;">Success Rate: <span style="color:var(--necro-green);">${item.chance}</span></div>
+                    <button style="background:rgba(255,255,255,0.05); border:1px solid var(--border-glow); color:#fff; padding:0.5rem 1rem; border-radius:6px; cursor:pointer; font-family:var(--font-ui);">Craft (${item.cost})</button>
+                </div>
+            `).join('');
+        }
+
+        function attemptCraft(name) {
+            playSound('click');
+            alert(`Crafting attempt for [${name}] initialized! Processing soul essence...`);
+        }
+
+        renderForge();
+    </script>
+</body>
+</html>
